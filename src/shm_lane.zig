@@ -6,6 +6,8 @@
 //! `error.LaneUnavailable`.
 
 const builtin = @import("builtin");
+
+const crc32_fast = @import("crc32_fast.zig");
 const std = @import("std");
 const fixture_schema = @import("fixture_schema.zig");
 const frame = @import("frame.zig");
@@ -195,7 +197,7 @@ pub fn writeSegmentInDir(
     return .{
         .name = owned_name,
         .length = @intCast(data.len),
-        .crc32 = std.hash.Crc32.hash(data),
+        .crc32 = crc32_fast.hash(data),
         .token = owned_token,
         .offset = 0,
     };
@@ -223,7 +225,7 @@ pub fn readSegmentFromDir(
     const range = try validateRange(descriptor, @intCast(file_bytes.len));
     const slice = file_bytes[range.offset .. range.offset + range.length];
 
-    if (verify_crc and std.hash.Crc32.hash(slice) != descriptor.crc32) {
+    if (verify_crc and crc32_fast.hash(slice) != descriptor.crc32) {
         std.Io.Dir.cwd().deleteFile(io, path) catch {};
         return error.ChecksumMismatch;
     }

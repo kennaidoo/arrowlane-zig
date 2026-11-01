@@ -4,6 +4,7 @@ test {
     _ = @import("base64.zig");
     _ = @import("chunks.zig");
     _ = @import("costmodel.zig");
+    _ = @import("crc32_fast.zig");
     _ = @import("frame.zig");
     _ = @import("fixture_json.zig");
     _ = @import("ipc_fixture.zig");

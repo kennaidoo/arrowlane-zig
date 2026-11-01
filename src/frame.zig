@@ -5,6 +5,7 @@
 
 const std = @import("std");
 
+const crc32_fast = @import("crc32_fast.zig");
 pub const MAGIC = "ALN1";
 pub const VERSION: u8 = 1;
 pub const HEADER_SIZE: usize = 38;
@@ -177,7 +178,7 @@ pub fn encode(allocator: std.mem.Allocator, frame: Frame, options: EncodeOptions
     putU64(out[8..16], @intCast(frame.payload.len));
     putU64(out[16..24], frame.uncompressed_len);
     putU64(out[24..32], frame.rows);
-    putU32(out[32..36], std.hash.Crc32.hash(frame.payload));
+    putU32(out[32..36], crc32_fast.hash(frame.payload));
     putU16(out[36..38], @intCast(frame.header_json.len));
     @memcpy(out[HEADER_SIZE .. HEADER_SIZE + frame.header_json.len], frame.header_json);
     @memcpy(out[HEADER_SIZE + frame.header_json.len ..], frame.payload);
@@ -218,7 +219,7 @@ pub fn decode(allocator: std.mem.Allocator, data: []const u8, options: DecodeOpt
         error.OutOfMemory => return error.OutOfMemory,
     };
     if (!valid) return error.BadHeader;
-    if (std.hash.Crc32.hash(payload) != checksum) return error.ChecksumMismatch;
+    if (crc32_fast.hash(payload) != checksum) return error.ChecksumMismatch;
 
     return .{
         .lane_id = lane_id,
