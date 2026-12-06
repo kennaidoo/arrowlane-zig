@@ -1,0 +1,15 @@
+arrowlane-zig
+Copyright 2026 Kennedy Naidoo
+
+This product is licensed under the Apache License, Version 2.0.
+See LICENSE for the full license text.
+
+Third-party material
+--------------------
+
+zstd 1.5.7 (BSD 3-Clause)
+  tools/fetch-zstd.sh downloads zstd 1.5.7 and copies its lib directory into
+  vendor/ at build time. The zstd source is not tracked in this repository.
+  Upstream project: https://github.com/facebook/zstd
+  Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
+  BSD 3-Clause license text is kept in THIRD_PARTY_NOTICES.md.
