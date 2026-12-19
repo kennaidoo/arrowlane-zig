@@ -23,6 +23,7 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.18.0-dev.828+9da287565
+          mirror: https://pkg.alexrp.com/zig
       - name: Fetch zstd
         run: bash tools/fetch-zstd.sh
       - name: Format
@@ -46,6 +47,7 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.18.0-dev.828+9da287565
+          mirror: https://pkg.alexrp.com/zig
       - name: Fetch zstd
         run: bash tools/fetch-zstd.sh
       - name: Format
@@ -63,6 +65,7 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.18.0-dev.828+9da287565
+          mirror: https://pkg.alexrp.com/zig
       - name: Fuzz parsers
         run: zig build fuzz
 
@@ -76,6 +79,7 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.18.0-dev.828+9da287565
+          mirror: https://pkg.alexrp.com/zig
       - run: bash tools/fetch-zstd.sh
       - run: zig build test
       - run: zig build fuzz
@@ -91,6 +95,7 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.18.0-dev.828+9da287565
+          mirror: https://pkg.alexrp.com/zig
       - name: Fetch zstd
         run: bash tools/fetch-zstd.sh
       - name: Build ARM64

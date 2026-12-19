@@ -21,6 +21,7 @@
 - The security policy uses best-effort review without fixed-day targets.
 - The C ABI `al_inspect` path decodes the frame once.
 - Document the LF worktree rule and the toolchain fetch.
+- Install the pinned nightly in CI from a community mirror with minisign verification.
 
 ### Fixed
 
