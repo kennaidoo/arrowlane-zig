@@ -14,5 +14,5 @@ pub const schema_general = @import("schema_general.zig");
 pub const select = @import("select.zig");
 pub const shm_lane = @import("shm_lane.zig");
 
-pub const VERSION = "0.3.0";
+pub const VERSION = "0.3.1";
 pub const NAME = "arrowlane-zig";

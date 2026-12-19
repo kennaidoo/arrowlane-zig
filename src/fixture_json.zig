@@ -17,7 +17,7 @@ pub const Error = error{
 };
 
 pub const columns: usize = 8;
-pub const producer = "arrowlane-zig/0.3.0";
+pub const producer = "arrowlane-zig/0.3.1";
 
 pub const Summary = struct {
     rows: u64,

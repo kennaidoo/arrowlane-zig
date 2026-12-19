@@ -258,7 +258,7 @@ pub fn encodeFixtureFrame(
 
     const header = std.fmt.allocPrint(
         allocator,
-        "{{\"media_type\":\"application/vnd.arrowlane.shm\",\"ncols\":8,\"producer\":\"arrowlane-zig/0.3.0\",\"schema\":\"{s}\",\"segment\":\"{s}\"}}",
+        "{{\"media_type\":\"application/vnd.arrowlane.shm\",\"ncols\":8,\"producer\":\"arrowlane-zig/0.3.1\",\"schema\":\"{s}\",\"segment\":\"{s}\"}}",
         .{ fixture_schema.schema_b64, name },
     ) catch return error.OutOfMemory;
     defer allocator.free(header);

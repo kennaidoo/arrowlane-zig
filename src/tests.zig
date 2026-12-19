@@ -18,3 +18,14 @@ test {
     _ = @import("fuzz.zig");
     _ = @import("root.zig");
 }
+
+test "package version is the release version" {
+    const arrowlane = @import("root.zig");
+    try std.testing.expectEqualStrings("0.3.1", arrowlane.VERSION);
+    const producer = "arrowlane-zig/" ++ arrowlane.VERSION;
+    try std.testing.expectEqualStrings(producer, arrowlane.fixture_json.producer);
+    try std.testing.expectEqualStrings(producer, arrowlane.ipc_fixture.producer);
+    try std.testing.expectEqualStrings(producer, arrowlane.ipc_int64.producer);
+    try std.testing.expectEqualStrings(producer, arrowlane.ipc_zstd.producer);
+    try std.testing.expectEqualStrings(producer, arrowlane.json_int64.producer);
+}
