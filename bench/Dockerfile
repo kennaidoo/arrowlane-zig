@@ -4,21 +4,17 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends bash ca-certificates curl jq xz-utils \
  && rm -rf /var/lib/apt/lists/*
 
-# The latest nightly, pinned by version and by sha256. A nightly build is not in the
-# release index, so its checksum is recorded here instead of being looked up. Bumping
-# the compiler is a deliberate commit that changes both values.
-ARG ZIG_VERSION=0.18.0-dev.828+9da287565
-ARG ZIG_SHA256=c373b28bf1fb56e1b0f5e706b5a984c35503ea4f0fd36638bdd81ea8c4c47095
-RUN curl -fsSL "https://ziglang.org/builds/zig-x86_64-linux-${ZIG_VERSION}.tar.xz" \
-      -o /tmp/zig.tar.xz \
- && echo "${ZIG_SHA256}  /tmp/zig.tar.xz" | sha256sum -c - \
- && tar -xJf /tmp/zig.tar.xz -C /opt \
- && ln -s "/opt/zig-x86_64-linux-${ZIG_VERSION}/zig" /usr/local/bin/zig
-
 WORKDIR /src
+COPY tools ./tools
+
+# The nightly pin and its sha256 live in tools/fetch-zig.sh. That script tries the
+# official builds URL, then the official community mirror list. A nightly build is
+# not in the release index, so the sha256 is the trust anchor.
+RUN bash tools/fetch-zig.sh /opt \
+ && ln -s /opt/current/zig /usr/local/bin/zig
+
 COPY build.zig build.zig.zon ./
 COPY src ./src
-COPY tools ./tools
 COPY include ./include
 COPY LICENSE ./
 

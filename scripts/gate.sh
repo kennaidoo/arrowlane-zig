@@ -5,6 +5,8 @@ if [[ ! -f vendor/zstd/zstd.h ]]; then
   bash tools/fetch-zstd.sh
 fi
 
+bash scripts/check-zig-pin.sh
+
 zig fmt --check --exclude src/vendor .
 zig build test
 zig build -Doptimize=ReleaseSafe -Dstrip=true -Dc-abi=false
