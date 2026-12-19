@@ -157,3 +157,90 @@ comptime {
     std.debug.assert(@offsetOf(AlDecision, "predicted_ms") == 8);
     std.debug.assert(@offsetOf(AlDecision, "reason") == 24);
 }
+
+test "al_free accepts an empty buffer" {
+    al_free(.{ .data = null, .len = 0, .cap = 0 });
+}
+
+test "al_inspect rejects hostile input" {
+    const testing_allocator = std.testing.allocator;
+
+    const empty = al_inspect(null, 0);
+    try std.testing.expectEqual(@as(usize, 0), empty.len);
+    try std.testing.expect(empty.data == null);
+
+    const one = [_]u8{0x41};
+    const one_buf = al_inspect(&one, one.len);
+    try std.testing.expectEqual(@as(usize, 0), one_buf.len);
+
+    const zeros: [37]u8 = @splat(0);
+    const zero_buf = al_inspect(&zeros, zeros.len);
+    try std.testing.expectEqual(@as(usize, 0), zero_buf.len);
+
+    const wire = try arrowlane.fixture_json.encodeSample(testing_allocator, 3);
+    defer testing_allocator.free(wire);
+
+    const good = al_inspect(wire.ptr, wire.len);
+    defer al_free(good);
+    try std.testing.expect(good.len > 0);
+
+    try std.testing.expectEqual(@as(usize, 0), al_inspect(wire.ptr, 8).len);
+    try std.testing.expectEqual(@as(usize, 0), al_inspect(wire.ptr, 37).len);
+    try std.testing.expectEqual(@as(usize, 0), al_inspect(wire.ptr, wire.len - 1).len);
+
+    var bad_magic = try testing_allocator.dupe(u8, wire);
+    defer testing_allocator.free(bad_magic);
+    bad_magic[0] ^= 0xff;
+    try std.testing.expectEqual(@as(usize, 0), al_inspect(bad_magic.ptr, bad_magic.len).len);
+
+    var bad_version = try testing_allocator.dupe(u8, wire);
+    defer testing_allocator.free(bad_version);
+    bad_version[4] ^= 0x01;
+    try std.testing.expectEqual(@as(usize, 0), al_inspect(bad_version.ptr, bad_version.len).len);
+
+    var bad_crc = try testing_allocator.dupe(u8, wire);
+    defer testing_allocator.free(bad_crc);
+    bad_crc[bad_crc.len - 1] ^= 0x01;
+    try std.testing.expectEqual(@as(usize, 0), al_inspect(bad_crc.ptr, bad_crc.len).len);
+
+    var big_len = try testing_allocator.dupe(u8, wire);
+    defer testing_allocator.free(big_len);
+    std.mem.writeInt(u64, big_len[8..16], std.math.maxInt(u64), .little);
+    try std.testing.expectEqual(@as(usize, 0), al_inspect(big_len.ptr, big_len.len).len);
+}
+
+test "al_repack rejects hostile input and unknown lanes" {
+    const testing_allocator = std.testing.allocator;
+
+    const zeros: [37]u8 = @splat(0);
+    try std.testing.expectEqual(@as(usize, 0), al_repack(&zeros, zeros.len, 2).len);
+    try std.testing.expectEqual(@as(usize, 0), al_repack(null, 0, 2).len);
+
+    const wire = try arrowlane.fixture_json.encodeSample(testing_allocator, 3);
+    defer testing_allocator.free(wire);
+
+    for ([_]u8{ 0, 5, 255 }) |lane_id| {
+        try std.testing.expectEqual(@as(usize, 0), al_repack(wire.ptr, wire.len, lane_id).len);
+    }
+
+    const ok = al_repack(wire.ptr, wire.len, 2);
+    defer al_free(ok);
+    try std.testing.expect(ok.len > 0);
+
+    var bad_crc = try testing_allocator.dupe(u8, wire);
+    defer testing_allocator.free(bad_crc);
+    bad_crc[bad_crc.len - 1] ^= 0x01;
+    try std.testing.expectEqual(@as(usize, 0), al_repack(bad_crc.ptr, bad_crc.len, 2).len);
+}
+
+test "al_select rejects invalid arguments and succeeds on a valid call" {
+    try std.testing.expectEqual(AL_ERR_INVALID, al_select(1000, 1_000_000, 0, 0, false, null));
+
+    var decision: AlDecision = undefined;
+    try std.testing.expectEqual(AL_ERR_INVALID, al_select(1000, 1_000_000, 9, 0, false, &decision));
+    try std.testing.expectEqual(AL_ERR_INVALID, al_select(1000, 1_000_000, 0, 9, false, &decision));
+    try std.testing.expectEqual(AL_OK, al_select(1000, 1_000_000, 0, 0, false, &decision));
+    try std.testing.expect(decision.lane_id != 0);
+    try std.testing.expect(decision.predicted_ms >= 0.0);
+    if (decision.reason) |reason| al_free_reason(reason);
+}

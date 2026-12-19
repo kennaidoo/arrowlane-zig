@@ -98,6 +98,17 @@ pub fn build(b: *std.Build) void {
     const test_step = b.step("test", "Run unit tests");
     test_step.dependOn(&run_tests.step);
 
+    const cabi_tests = b.addTest(.{
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/cabi.zig"),
+            .target = target,
+            .optimize = if (debug_tests) .Debug else .ReleaseSafe,
+        }),
+    });
+    cabi_tests.root_module.addImport("arrowlane", library);
+    const run_cabi_tests = b.addRunArtifact(cabi_tests);
+    test_step.dependOn(&run_cabi_tests.step);
+
     if (target.result.os.tag == .linux) {
         const fuzz_tests = b.addTest(.{
             .root_module = b.createModule(.{
