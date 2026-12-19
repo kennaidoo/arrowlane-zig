@@ -28,6 +28,15 @@ fn appendText(list: *std.ArrayList(u8), allocator: std.mem.Allocator, text: []co
     list.appendSlice(allocator, text) catch return error.OutOfMemory;
 }
 
+fn formatScore(buf: []u8, score: f64) Error![]const u8 {
+    const text = std.fmt.bufPrint(buf, "{d}", .{score}) catch return error.BadFrame;
+    if (std.mem.indexOfAny(u8, text, ".eE") != null) return text;
+    if (text.len + 2 > buf.len) return error.BadFrame;
+    buf[text.len] = '.';
+    buf[text.len + 1] = '0';
+    return buf[0 .. text.len + 2];
+}
+
 pub fn encodeSample(allocator: std.mem.Allocator, rows: usize) Error![]u8 {
     return encodeRange(allocator, 0, rows, null);
 }
@@ -58,17 +67,19 @@ pub fn encodeRange(allocator: std.mem.Allocator, start: usize, rows: usize, chun
         const day_num = absolute % 28 + 1;
         const ok_str = if (absolute % 2 == 0) "true" else "false";
         const score = @as(f64, @floatFromInt(absolute)) / 3.0;
+        var score_buf: [32]u8 = undefined;
+        const score_text = try formatScore(&score_buf, score);
         const row = if (absolute % 7 == 0)
             std.fmt.bufPrint(
                 &buf,
-                "{{\"id\":{d},\"name\":null,\"score\":{d},\"ok\":{s},\"day\":{{\"$\":\"date\",\"v\":\"2026-01-{d:0>2}\"}},\"amount\":{{\"$\":\"dec\",\"v\":\"12.34\"}},\"ts\":{{\"$\":\"ts\",\"v\":\"2026-10-28T12:00:00+00:00\"}},\"blob\":{{\"$\":\"bin\",\"v\":\"AAEC\"}}}}",
-                .{ absolute, score, ok_str, day_num },
+                "{{\"id\":{d},\"name\":null,\"score\":{s},\"ok\":{s},\"day\":{{\"$\":\"date\",\"v\":\"2026-01-{d:0>2}\"}},\"amount\":{{\"$\":\"dec\",\"v\":\"12.34\"}},\"ts\":{{\"$\":\"ts\",\"v\":\"2026-10-28T12:00:00+00:00\"}},\"blob\":{{\"$\":\"bin\",\"v\":\"AAEC\"}}}}",
+                .{ absolute, score_text, ok_str, day_num },
             ) catch return error.BadFrame
         else
             std.fmt.bufPrint(
                 &buf,
-                "{{\"id\":{d},\"name\":\"row-{d}\",\"score\":{d},\"ok\":{s},\"day\":{{\"$\":\"date\",\"v\":\"2026-01-{d:0>2}\"}},\"amount\":{{\"$\":\"dec\",\"v\":\"12.34\"}},\"ts\":{{\"$\":\"ts\",\"v\":\"2026-10-28T12:00:00+00:00\"}},\"blob\":{{\"$\":\"bin\",\"v\":\"AAEC\"}}}}",
-                .{ absolute, absolute, score, ok_str, day_num },
+                "{{\"id\":{d},\"name\":\"row-{d}\",\"score\":{s},\"ok\":{s},\"day\":{{\"$\":\"date\",\"v\":\"2026-01-{d:0>2}\"}},\"amount\":{{\"$\":\"dec\",\"v\":\"12.34\"}},\"ts\":{{\"$\":\"ts\",\"v\":\"2026-10-28T12:00:00+00:00\"}},\"blob\":{{\"$\":\"bin\",\"v\":\"AAEC\"}}}}",
+                .{ absolute, absolute, score_text, ok_str, day_num },
             ) catch return error.BadFrame;
         try appendText(&payload, allocator, row);
     }
