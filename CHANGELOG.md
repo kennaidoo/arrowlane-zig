@@ -2,14 +2,29 @@
 
 ## Unreleased
 
-- Add FreeBSD to the POSIX shm predicate. FreeBSD is not a supported target.
-- Enable the deterministic fuzz gate on Linux arm64.
-- Document ARM64 and Apple silicon support boundaries.
-- Remove FreeBSD from the supported platform list because the target is not verified.
+## 0.3.1 - 2026-12-19
+
+### Added
+
+- Add `-Dstrip` and `-Dc-abi` build options.
+- Add FreeBSD to the POSIX shm platform predicate, with a test that rejects NetBSD.
+- Enable the deterministic fuzz gate on the Linux arm64 CI job.
+- Add `tools/fetch-zig.sh`. It tries the official builds URL, then the official community mirror list, and checks the pinned sha256. Add `scripts/check-zig-pin.sh` to the gate.
+- Add hostile-input tests for the C ABI inspect, repack and select exports.
+- Add a version contract test and a golden json payload digest test.
+
+### Changed
+
 - Decode `ipc-zstd` with libzstd instead of the Zig standard-library decoder.
 - Remove per-row formatting from the IPC name writer.
-- Add `-Dstrip` and `-Dc-abi` build options.
+- Document ARM64 and Apple silicon support boundaries. FreeBSD is not a supported target.
 - The security policy uses best-effort review without fixed-day targets.
+- The C ABI `al_inspect` path decodes the frame once.
+- Document the LF worktree rule and the toolchain fetch.
+
+### Fixed
+
+- Write a decimal point for whole float scores in the json fixture lane. The 3-row payload is 606 bytes and matches the python digest.
 
 ## 0.3.0
 
