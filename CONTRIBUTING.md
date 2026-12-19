@@ -16,6 +16,15 @@ implementations live in separate repositories.
 Disclose the tool and the extent of the assistance. You must understand the
 code you submit. Low-effort generated changes will be closed.
 
+## Line endings
+
+Every text file in the worktree must be LF. `.gitattributes` sets `eol=lf` for
+`*.zig`, `*.zon`, `*.md` and `*.sh`. On a Windows checkout, run
+`git config core.autocrlf false` before the first gate. `zig fmt --check` fails
+on a CRLF `build.zig.zon`. When it names a file you did not edit, run
+`git ls-files --eol <file>` and normalize the worktree copy to LF. Do not commit
+the CRLF form.
+
 ## Review
 
 Review is best effort. There is no service-level agreement. A change is ready

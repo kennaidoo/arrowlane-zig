@@ -20,9 +20,12 @@ Pure Zig implementation of the arrowlane frame, schema codec and lane selector.
 Requires Zig `0.18.0-dev.828+9da287565`, the nightly this repository is pinned to.
 `build.zig.zon` declares `minimum_zig_version = "0.18.0"`, and both the benchmark
 image and CI install that exact build and verify its sha256, so the compiler cannot
-drift under a green build.
+drift under a green build. Run `bash tools/fetch-zig.sh` to install the pinned
+nightly. The script tries the official builds URL, then the official community
+mirror list, and checks the sha256 before it extracts.
 
 ```bash
+bash tools/fetch-zig.sh
 bash tools/fetch-zstd.sh
 zig build
 zig build test

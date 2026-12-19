@@ -4,6 +4,7 @@ Read CONTRIBUTING.md before changing code.
 
 ## Commands
 
+- Toolchain: `bash tools/fetch-zig.sh`
 - Dependencies: `bash tools/fetch-zstd.sh`
 - Test: `zig build test`
 - Fuzz: `zig build fuzz`
@@ -16,6 +17,7 @@ Read CONTRIBUTING.md before changing code.
 - Do not create an issue or pull request unless the human asks.
 - Do not change a lane id.
 - Do not commit `vendor/`, `zig-out/` or `.zig-cache/`.
+- Keep every text file in the worktree LF. On Windows, run `git config core.autocrlf false` before the first gate. `zig fmt --check` fails on a CRLF `build.zig.zon`.
 - Do not run benchmarks in CI.
 - Keep changes focused. Report changed files, checks run and open risks.
 
