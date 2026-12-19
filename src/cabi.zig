@@ -48,20 +48,20 @@ fn laneName(id: u8) ?[]const u8 {
     return arrowlane.frame.laneName(id);
 }
 
-fn summaryFor(allocator_arg: std.mem.Allocator, wire: []const u8) ?struct { rows: u64, lane: []const u8 } {
+fn summaryFor(allocator_arg: std.mem.Allocator, wire: []const u8) ?struct { rows: u64, lane: []const u8, uncompressed_len: u64 } {
     const parsed = arrowlane.frame.decode(allocator_arg, wire, .{}) catch return null;
     return switch (parsed.lane_id) {
         1 => blk: {
             const value = arrowlane.fixture_json.validate(allocator_arg, wire) catch break :blk null;
-            break :blk .{ .rows = value.rows, .lane = "json" };
+            break :blk .{ .rows = value.rows, .lane = "json", .uncompressed_len = parsed.uncompressed_len };
         },
         2 => blk: {
             const value = arrowlane.ipc_fixture.summaryFrame(allocator_arg, wire) catch break :blk null;
-            break :blk .{ .rows = value.rows, .lane = "ipc" };
+            break :blk .{ .rows = value.rows, .lane = "ipc", .uncompressed_len = parsed.uncompressed_len };
         },
         3 => blk: {
             const value = arrowlane.ipc_zstd.summaryFrame(allocator_arg, wire) catch break :blk null;
-            break :blk .{ .rows = value.rows, .lane = "ipc-zstd" };
+            break :blk .{ .rows = value.rows, .lane = "ipc-zstd", .uncompressed_len = parsed.uncompressed_len };
         },
         else => null,
     };
@@ -115,11 +115,10 @@ export fn al_inspect(data: ?[*]const u8, len: usize) AlBuffer {
     if (data == null or len == 0) return emptyBuffer();
     const wire = data.?[0..len];
     const summary = summaryFor(allocator, wire) orelse return emptyBuffer();
-    const parsed = arrowlane.frame.decode(allocator, wire, .{}) catch return emptyBuffer();
     const output = std.fmt.allocPrint(
         allocator,
         "{{\"lane\":\"{s}\",\"rows\":{d},\"columns\":8,\"wire_bytes\":{d},\"uncompressed_bytes\":{d}}}",
-        .{ summary.lane, summary.rows, len, parsed.uncompressed_len },
+        .{ summary.lane, summary.rows, len, summary.uncompressed_len },
     ) catch return emptyBuffer();
     defer allocator.free(output);
     return bufferFrom(output);
